@@ -82,4 +82,10 @@ public class GlobalHandlerException {
         ErrorResponse error = new ErrorResponse(2003, exception.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.failure(error));
     }
+
+    @ExceptionHandler(InvalidRegistrationUUIDException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidRegistrationUUIDException(InvalidRegistrationUUIDException ex) {
+        ErrorResponse error = new ErrorResponse(2004, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.failure(error));
+    }
 }

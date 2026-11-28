@@ -2,7 +2,6 @@ package com.book.store.online_book_store.Service;
 
 import com.book.store.online_book_store.DTO.PendingRegistration;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -15,11 +14,11 @@ import java.util.UUID;
 public class PendingRegistrationService {
     private final StringRedisTemplate redisTemplate;
     private static final String REGISTRATION_EMAIL_KEY = "registration:email:UUID:";
-    private static final String USER_DATA_KEY = "registration:UUID:user-Data:";
+    private static final String USER_SESSION_KEY = "registration:UUID:user-Data:";
     private final ObjectMapper objectMapper;
 
     public PendingRegistration get(UUID registrationId){
-        String key = USER_DATA_KEY + registrationId;
+        String key = USER_SESSION_KEY + registrationId;
         String pendingRegistrationString = redisTemplate.opsForValue().get(key);
         if(pendingRegistrationString == null){
             return null;
@@ -47,7 +46,7 @@ public class PendingRegistrationService {
         UUID registrationId = UUID.randomUUID();
         String registrationKey = REGISTRATION_EMAIL_KEY + registration.getEmail();
         String userDataValue = objectMapper.writeValueAsString(registration);
-        String UuidKey = USER_DATA_KEY + registrationId.toString();
+        String UuidKey = USER_SESSION_KEY + registrationId.toString();
         redisTemplate.opsForValue().set(registrationKey, registrationId.toString(), pendingRegistrationTtl);
         redisTemplate.opsForValue().set(UuidKey, userDataValue, pendingRegistrationTtl);
         return registrationId.toString();

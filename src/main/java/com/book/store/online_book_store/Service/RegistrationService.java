@@ -6,6 +6,7 @@ import com.book.store.online_book_store.DTO.Response.ApiResponse;
 import com.book.store.online_book_store.DTO.Response.RegistrationResponse;
 import com.book.store.online_book_store.DTO.Response.ResendOtpResponse;
 import com.book.store.online_book_store.Exception.AlreadyRegisteredException;
+import com.book.store.online_book_store.Exception.InvalidRegistrationUUIDException;
 import com.book.store.online_book_store.Exception.RegistrationAlreadyPendingException;
 import com.book.store.online_book_store.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,7 @@ import java.util.UUID;
 public class RegistrationService {
     private final UserRepository userRepository;
     //private final PasswordEncoder passwordEncoder;
-    private final StringRedisTemplate redisTemplate;
+//    private final StringRedisTemplate redisTemplate;
     private final PendingRegistrationService pendingRegistrationService;
     private final OtpService otpService;
     @Value("${otp.pendingAccountTtl}")
@@ -80,12 +81,14 @@ public class RegistrationService {
 
     public String verify(String id)
     {
+        UUID uuid;
         try {
             uuid = UUID.fromString(id);
         } catch (IllegalArgumentException e) {
-            throw new InvalidRegistrationIdException();
+            throw new InvalidRegistrationUUIDException("UUID is no Valid");
         }
-        otpService.verify(uuid);
+
+        otpService.verifyOtp(uuid);
         // check for otp attempts
         return id;
     }

@@ -30,7 +30,7 @@ public class RegistrationController {
     }
 
     @PostMapping("/{id}/verify")
-    public ResponseEntity<ApiResponse<String>> verify(@PathVariable String id){
+    public ResponseEntity<ApiResponse<String>> verify(@PathVariable String id, ){
         String response = registrationService.verify(id);
         return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success("We are in Verify Endpoint and this is your id -> " + response));
     }

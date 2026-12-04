@@ -1,6 +1,7 @@
 package com.book.store.online_book_store.Controller;
 
 import com.book.store.online_book_store.DTO.Request.RegistrationRequest;
+import com.book.store.online_book_store.DTO.Request.VerifyRequest;
 import com.book.store.online_book_store.DTO.Response.ApiResponse;
 import com.book.store.online_book_store.DTO.Response.RegistrationResponse;
 import com.book.store.online_book_store.DTO.Response.ResendOtpResponse;
@@ -30,8 +31,8 @@ public class RegistrationController {
     }
 
     @PostMapping("/{id}/verify")
-    public ResponseEntity<ApiResponse<String>> verify(@PathVariable String id, ){
-        String response = registrationService.verify(id);
+    public ResponseEntity<ApiResponse<String>> verify(@PathVariable String id, @Valid @RequestBody VerifyRequest request){
+        String response = registrationService.verify(id, request.getOtp());
         return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success("We are in Verify Endpoint and this is your id -> " + response));
     }
 }

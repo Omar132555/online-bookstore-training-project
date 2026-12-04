@@ -88,4 +88,10 @@ public class GlobalHandlerException {
         ErrorResponse error = new ErrorResponse(2004, ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.failure(error));
     }
+
+    @ExceptionHandler(OTPNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleOTPNotFoundException(InvalidRegistrationUUIDException ex) {
+        ErrorResponse error = new ErrorResponse(2006, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.failure(error));
+    }
 }

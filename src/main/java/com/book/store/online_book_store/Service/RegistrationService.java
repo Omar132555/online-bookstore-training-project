@@ -79,7 +79,7 @@ public class RegistrationService {
         return otpService.resendOtp(uuid);
     }
 
-    public String verify(String id)
+    public String verify(String id, String otp)
     {
         UUID uuid;
         try {
@@ -88,7 +88,7 @@ public class RegistrationService {
             throw new InvalidRegistrationUUIDException("UUID is no Valid");
         }
 
-        otpService.verifyOtp(uuid);
+        otpService.verifyOtp(uuid, otp);
         // check for otp attempts
         return id;
     }

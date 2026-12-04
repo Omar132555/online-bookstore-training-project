@@ -2,6 +2,7 @@ package com.book.store.online_book_store.Service;
 
 import com.book.store.online_book_store.DTO.PendingRegistration;
 import com.book.store.online_book_store.DTO.Response.ResendOtpResponse;
+import com.book.store.online_book_store.Exception.OTPNotFoundException;
 import com.book.store.online_book_store.Exception.ResendAttemptsException;
 import com.book.store.online_book_store.Exception.ResendCooldownException;
 import com.book.store.online_book_store.Exception.SessionExpiredException;
@@ -29,7 +30,7 @@ public class OtpService {
     private final ObjectMapper objectMapper;
     private static final String RESEND_KEY = "resend:email:";
     private static final String OTP_COOLDOWN_KEY = "otp:UUID:cooldown:";
-    private static final String OTP_ATTEMPTS_KEY = "otp:UUID:otpValue&attempts:";
+    private static final String OTP_ATTEMPTS_KEY = "otp:UUID&otpValue:attempts:";
     private static final String USER_SESSION_KEY = "registration:UUID:user-Data:";
     @Value("${otp.otpGapCooldown}")
     private Duration otpGapCooldown;
@@ -152,26 +153,31 @@ public class OtpService {
         String finalHtml = html.replace("{{OTP}}", otp);
         emailService.sendHtmlEmail(pendingRegistration.getEmail(), "Resend Otp", finalHtml);
         redisTemplate.opsForValue().set(otpAttemptsKey, attemptsPerCode, otpTtl); // code attempts
-        Long attemptsRemaining = redisTemplate.opsForValue().decrement(resendAttemptsKey);;
+        Long attemptsRemaining = redisTemplate.opsForValue().decrement(resendAttemptsKey);
         Instant resendAvailableAt = Instant.now().plus(otpGapCooldown);
         Instant expiresAt = Instant.now().plus(otpTtl);
 
         return new ResendOtpResponse(attemptsRemaining, expiresAt, resendAvailableAt);
     }
 
-    public void verifyOtp(UUID uuid){
+    public void verifyOtp(UUID uuid, String otp){
         // check for Session validity
         String userSessionKey = USER_SESSION_KEY + uuid;
-        String otpAttemptsKey = OTP_ATTEMPTS_KEY + uuid;
+        String otpAttemptsKey = OTP_ATTEMPTS_KEY + otp + uuid;
         String session = redisTemplate.opsForValue().get(userSessionKey);
         if(session == null){
             throw new SessionExpiredException("Session Expired, Please register");
         }
         PendingRegistration pendingRegistration = objectMapper.readValue(session, PendingRegistration.class);
 
-        // check for otp attempts
+        // check for otp Validity and attempts
         String attemptsValue = redisTemplate.opsForValue().get(otpAttemptsKey);
-        if(attemptsValue == null)
+        if(attemptsValue == null) {
+            throw new OTPNotFoundException("Invalid Otp");
+        }
+
+
+
     }
 
     private void decreaseAttempts(UUID uuid, String resendAttemptsKey){
